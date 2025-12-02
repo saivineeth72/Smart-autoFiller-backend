@@ -1,0 +1,40 @@
+# AWS Elastic Beanstalk configuration
+# Place this in .ebextensions/01-app.config for Elastic Beanstalk deployment
+
+option_settings:
+  aws:elasticbeanstalk:application:environment:
+    NODE_ENV: production
+    PORT: 8080
+  aws:elasticbeanstalk:container:nodejs:
+    NodeCommand: "node server/index.js"
+    NodeVersion: 18.17.0
+  aws:autoscaling:launchconfiguration:
+    InstanceType: t3.micro
+    IamInstanceProfile: aws-elasticbeanstalk-ec2-role
+  aws:elasticbeanstalk:healthreporting:system:
+    SystemType: enhanced
+  aws:elasticbeanstalk:cloudwatch:logs:
+    StreamLogs: true
+    DeleteOnTerminate: false
+    RetentionInDays: 7
+
+files:
+  "/opt/elasticbeanstalk/hooks/appdeploy/post/99_restart_delayed_job.sh":
+    mode: "000755"
+    owner: root
+    group: root
+    content: |
+      #!/bin/bash
+      # Create necessary directories
+      mkdir -p /var/app/current/server/uploads
+      mkdir -p /var/app/current/server/data
+      chown -R webapp:webapp /var/app/current/server/uploads
+      chown -R webapp:webapp /var/app/current/server/data
+
+commands:
+  01_node_install:
+    command: "yum install -y nodejs npm"
+  02_npm_install:
+    command: "cd /var/app/staging && npm install --production"
+  03_build_frontend:
+    command: "cd /var/app/staging && npm run build"

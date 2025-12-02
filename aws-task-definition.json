@@ -1,0 +1,84 @@
+{
+  "family": "job-application-builder",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "job-application-builder",
+      "image": "YOUR_ACCOUNT_ID.dkr.ecr.YOUR_REGION.amazonaws.com/job-application-builder:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3002"
+        },
+        {
+          "name": "USE_POSTGRES",
+          "value": "true"
+        },
+        {
+          "name": "UPLOADS_DIR",
+          "value": "/app/server/uploads"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "job-data",
+          "containerPath": "/app/server/data"
+        },
+        {
+          "sourceVolume": "job-uploads",
+          "containerPath": "/app/server/uploads"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/job-application-builder",
+          "awslogs-region": "YOUR_REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "node -e \"require('http').get('http://localhost:3002/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })\""
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "job-data",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "YOUR_EFS_ID",
+        "rootDirectory": "/data"
+      }
+    },
+    {
+      "name": "job-uploads",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "YOUR_EFS_ID",
+        "rootDirectory": "/uploads"
+      }
+    }
+  ]
+}

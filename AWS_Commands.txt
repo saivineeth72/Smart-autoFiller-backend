@@ -1,0 +1,68 @@
+🚀 ECS Backend Control Commands:
+
+Stop ECS Service (Backend Off):
+aws ecs update-service \
+  --cluster job-app-builder-ecs-cluster \
+  --service job-app-builder-backend-service \
+  --desired-count 0 \
+  --region us-west-1
+
+Start ECS Service (Backend On):
+aws ecs update-service \
+  --cluster job-app-builder-ecs-cluster \
+  --service job-app-builder-backend-service \
+  --desired-count 1 \
+  --region us-west-1
+
+Check ECS Service Status:
+aws ecs describe-services \
+  --cluster job-app-builder-ecs-cluster \
+  --services job-app-builder-backend-service \
+  --region us-west-1 \
+  --query 'services[0].{Status:status,RunningCount:runningCount,DesiredCount:desiredCount}'
+
+
+🗄️ RDS Database Control Commands:
+
+Stop RDS Instance (Database Off):
+aws rds stop-db-instance \
+  --db-instance-identifier job-app-builder-rds \
+  --region us-west-1
+
+Start RDS Instance (Database On):
+aws rds start-db-instance \
+  --db-instance-identifier job-app-builder-rds \
+  --region us-west-1
+
+Check RDS Status:
+aws rds describe-db-instances \
+  --db-instance-identifier job-app-builder-rds \
+  --region us-west-1 \
+  --query 'DBInstances[0].{Status:DBInstanceStatus,Endpoint:Endpoint.Address}'
+
+
+
+
+
+
+When NOT Using the App:
+# Stop everything to save money
+aws ecs update-service --cluster job-app-builder-ecs-cluster --service job-app-builder-backend-service --desired-count 0 --region us-west-1
+aws rds stop-db-instance --db-instance-identifier job-app-builder-rds --region us-west-1
+
+When You Want to Use the App:
+# Start everything (RDS takes 2-5 minutes to start)
+aws rds start-db-instance --db-instance-identifier job-app-builder-rds --region us-west-1
+# Wait 2-3 minutes for RDS to start, then:
+sleep 180
+aws ecs update-service --cluster job-app-builder-ecs-cluster --service job-app-builder-backend-service --desired-count 1 --region us-west-1
+
+
+🔍 Quick Status Check:
+
+# Check everything at once
+echo "=== ECS Status ==="
+aws ecs describe-services --cluster job-app-builder-ecs-cluster --services job-app-builder-backend-service --region us-west-1 --query 'services[0].{RunningCount:runningCount,DesiredCount:desiredCount}'
+
+echo "=== RDS Status ==="
+aws rds describe-db-instances --db-instance-identifier job-app-builder-rds --region us-west-1 --query 'DBInstances[0].DBInstanceStatus'

@@ -1,0 +1,68 @@
+{
+  "family": "job-app-builder-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::190460190639:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::190460190639:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "job-app-builder-backend",
+      "image": "190460190639.dkr.ecr.us-west-1.amazonaws.com/job-app-builder-backend:amd64",
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "USE_POSTGRES",
+          "value": "true"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "job-app-builder-rds.c7mg6m8oc1ya.us-west-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "job_application_builder"
+        },
+        {
+          "name": "DB_USER",
+          "value": "postgres"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "AutoFill2024Secure"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "production-jwt-secret-2024-secure"
+        },
+        {
+          "name": "PORT",
+          "value": "3002"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/job-app-builder-backend",
+          "awslogs-region": "us-west-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

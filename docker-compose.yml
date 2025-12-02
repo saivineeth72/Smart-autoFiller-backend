@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  job-application-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:3001
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DB_PATH=/app/server/data/database.sqlite
+      - UPLOADS_DIR=/app/server/uploads
+      - FRONTEND_URL=*
+    volumes:
+      - job_data:/app/server/data
+      - job_uploads:/app/server/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  job_data:
+    driver: local
+  job_uploads:
+    driver: local

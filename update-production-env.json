@@ -1,0 +1,88 @@
+{
+  "family": "job-app-builder-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::190460190639:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::190460190639:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "job-app-builder-backend",
+      "image": "190460190639.dkr.ecr.us-west-1.amazonaws.com/job-app-builder-backend:latest",
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "USE_POSTGRES",
+          "value": "true"
+        },
+        {
+          "name": "DB_SSL",
+          "value": "true"
+        },
+        {
+          "name": "PORT",
+          "value": "3002"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "your-super-secure-jwt-secret-key-here"
+        },
+        {
+          "name": "DB_USER",
+          "value": "postgres"
+        },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "job_application_builder"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "value": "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"
+        },
+        {
+          "name": "UPLOADS_DIR",
+          "value": "/app/server/uploads"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "job-app-builder-rds.c7mg6m8oc1ya.us-west-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "AutoFill2024Secure"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-west-1"
+        },
+        {
+          "name": "S3_BUCKET_NAME",
+          "value": "job-app-builder-resumes"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/job-app-builder-backend",
+          "awslogs-region": "us-west-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
